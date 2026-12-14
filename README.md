@@ -16,10 +16,11 @@ Bu repo, Baby Buddy'yi Oracle ARM sunucusuna (Ubuntu 24.04, Docker) kurmak için
 2. Şu komutu yapıştır:
 
 ```bash
-ssh ubuntu@152.70.29.57 'rm -rf ~/baby_buddy && git clone -q -b claude/project-thread-js7h0t https://github.com/rssevim/baby_buddy ~/baby_buddy && sudo bash ~/baby_buddy/install.sh'
+ssh ubuntu@152.70.29.57 'rm -rf ~/baby_buddy && git clone -q -b claude/project-thread-js7h0t https://github.com/rssevim/baby_buddy ~/baby_buddy && sudo bash ~/baby_buddy/install.sh && sudo bash ~/baby_buddy/tailscale.sh'
 ```
 
-3. Sonunda `TAMAM: Baby Buddy çalışıyor` yazısını görmelisin.
+3. Tailscale giriş linki çıkarsa telefonda açıp Home Assistant'ta kullandığın Tailscale hesabıyla onayla. HTTPS'i açmanı isteyen bir link çıkarsa onu da aç ve onayla.
+4. Sonunda `TAMAM: Telefondan ... şu adrese gir: https://arm.xxxx.ts.net` yazısını görmelisin.
 
 Güncellemek için aynı komutu tekrar çalıştırman yeterli (veriler `/opt/babybuddy/config` içinde kalır).
 
@@ -29,14 +30,13 @@ Güncellemek için aynı komutu tekrar çalıştırman yeterli (veriler `/opt/ba
 - Türkçe: sağ üst menü > **Settings** > **Language** > **Türkçe**. Dil her kullanıcı için ayrı seçilir.
 - Eşin için ayrı kullanıcı aç: menü > **Users** > **Add user**.
 
-## Telefondan erişim
+## Telefondan erişim (Tailscale)
 
-Şu an uygulama sadece sunucunun içinden erişilebilir. Telefondan erişim için iki yol var (henüz kurulmadı):
+`tailscale.sh`, sunucuyu Tailscale ağına ekler ve Baby Buddy'yi `https://arm.<tailnet>.ts.net` adresinde yayınlar. İnternete port açılmaz, adresi sadece Tailscale'e bağlı cihazlar görür.
 
-- **Tailscale (önerilen):** Telefonlara Tailscale uygulaması kurulur, uygulama sadece sizin cihazlarınıza açık olur. Port açmak gerekmez.
-- **Alan adı + HTTPS (Caddy):** İnternetten herkese açık bir adres olur, alan adı ve 80/443 portlarının açılması gerekir.
-
-Hangisi seçilirse adresi `/opt/babybuddy/.env` içindeki `CSRF_TRUSTED_ORIGINS` satırına eklenir ve `install.sh` tekrar çalıştırılır.
+- Telefonda Tailscale uygulaması açık olsun, adresi tarayıcıda aç.
+- Tarayıcıda "Ana ekrana ekle" dersen uygulama gibi açılır.
+- Eşinin telefonu da aynı Tailscale ağında olmalı (Tailscale yönetim panelinden davet edilebilir).
 
 ## Yedekten geri yükleme
 
