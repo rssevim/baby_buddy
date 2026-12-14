@@ -1,0 +1,88 @@
+# "Bebek" kartı: Dashboard'u düzenle > Kart ekle > Manuel, bu içeriği yapıştır.
+# "bebek_adi" geçen yerleri kendi varlık adınla değiştir (scripts.yaml ile aynı).
+# Butona dokunmak kaydı hemen girer; basılı tutmak süre/miktar seçmeni sağlar.
+type: vertical-stack
+title: Bebek
+cards:
+  - type: markdown
+    content: >-
+      {% macro once(ts) -%}
+      {%- set m = ((now() - as_datetime(ts)).total_seconds() // 60) | int -%}
+      {{ as_timestamp(ts) | timestamp_custom('%H:%M') }} ({% if m >= 60 %}{{ m // 60 }} sa {% endif %}{{ m % 60 }} dk önce)
+      {%- endmacro -%}
+      {%- set f = states.sensor.bebek_adi_last_feeding %}
+      {%- set c = states.sensor.bebek_adi_last_change %}
+      {%- set t = states.switch.bebek_adi_timer %}
+      {%- if f and f.attributes.end %}**Son beslenme:** {{ once(f.attributes.end) }}<br>{% endif %}
+      {%- if c and c.attributes.time %}**Son bez:** {{ once(c.attributes.time) }}<br>{% endif %}
+      {%- if t and t.state == 'on' %}**Açık sayaç ({{ t.attributes.name or 'isimsiz' }}):** {{ once(t.attributes.start) }}{% endif %}
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: button
+        name: Sol göğüs
+        icon: mdi:arrow-left-bold-circle-outline
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_emzirme
+          data: {taraf: Left breast, dakika: 15}
+        hold_action: {action: more-info, entity: script.bb_emzirme}
+      - type: button
+        name: İki taraf
+        icon: mdi:mother-nurse
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_emzirme
+          data: {taraf: Both breasts, dakika: 20}
+        hold_action: {action: more-info, entity: script.bb_emzirme}
+      - type: button
+        name: Sağ göğüs
+        icon: mdi:arrow-right-bold-circle-outline
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_emzirme
+          data: {taraf: Right breast, dakika: 15}
+        hold_action: {action: more-info, entity: script.bb_emzirme}
+      - type: button
+        name: Biberon 90 ml
+        icon: mdi:baby-bottle-outline
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_biberon
+          data: {ml: 90, icerik: Breast milk}
+        hold_action: {action: more-info, entity: script.bb_biberon}
+      - type: button
+        name: Mama 120 ml
+        icon: mdi:baby-bottle
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_biberon
+          data: {ml: 120, icerik: Formula}
+        hold_action: {action: more-info, entity: script.bb_biberon}
+      - type: button
+        name: Islak bez
+        icon: mdi:water
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_bez
+          data: {tur: Wet}
+      - type: button
+        name: Kakalı bez
+        icon: mdi:emoticon-poop
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_bez
+          data: {tur: Solid}
+      - type: button
+        name: Uyudu
+        icon: mdi:sleep
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_uyku_basla
+      - type: button
+        name: Uyandı
+        icon: mdi:weather-sunny
+        tap_action:
+          action: perform-action
+          perform_action: script.bb_uyku_bitti

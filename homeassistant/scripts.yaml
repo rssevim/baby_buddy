@@ -1,0 +1,129 @@
+# Baby Buddy hızlı kayıt script'leri (Home Assistant).
+# Gerekli: HACS'tan "Baby Buddy" entegrasyonu kurulmuş ve bağlanmış olmalı (bkz. README.md).
+# Bu dosyada "bebek_adi" geçen her yeri kendi varlık adınla değiştir.
+# Örn. çocuğun adı "Ada Sevim" ise: switch.bebek_adi_timer -> switch.ada_sevim_timer
+# Uygulama: içeriği /config/scripts.yaml dosyasının sonuna ekle, sonra Geliştirici Araçları > YAML > Script'leri yeniden yükle.
+
+bb_emzirme:
+  alias: "Bebek: emzirme"
+  description: Şimdi biten bir emzirmeyi süresiyle kaydeder.
+  icon: mdi:mother-nurse
+  mode: single
+  fields:
+    taraf:
+      name: Taraf
+      required: true
+      default: Left breast
+      selector:
+        select:
+          options:
+            - label: Sol
+              value: Left breast
+            - label: Sağ
+              value: Right breast
+            - label: İki taraf
+              value: Both breasts
+    dakika:
+      name: Süre (dakika)
+      default: 15
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: dk
+  sequence:
+    - action: babybuddy.add_feeding
+      data:
+        child: switch.bebek_adi_timer
+        type: Breast milk
+        method: "{{ taraf }}"
+        start: "{{ (now() - timedelta(minutes=dakika | int(15))).isoformat() }}"
+        end: "{{ now().isoformat() }}"
+
+bb_biberon:
+  alias: "Bebek: biberon"
+  description: Biberonla anne sütü ya da mama kaydeder.
+  icon: mdi:baby-bottle-outline
+  mode: single
+  fields:
+    ml:
+      name: Miktar (ml)
+      required: true
+      default: 90
+      selector:
+        number:
+          min: 0
+          max: 300
+          step: 10
+          unit_of_measurement: ml
+    icerik:
+      name: İçerik
+      default: Breast milk
+      selector:
+        select:
+          options:
+            - label: Anne sütü
+              value: Breast milk
+            - label: Mama
+              value: Formula
+  sequence:
+    - action: babybuddy.add_feeding
+      data:
+        child: switch.bebek_adi_timer
+        type: "{{ icerik | default('Breast milk') }}"
+        method: Bottle
+        amount: "{{ ml | float(0) }}"
+        start: "{{ now().isoformat() }}"
+        end: "{{ now().isoformat() }}"
+
+bb_bez:
+  alias: "Bebek: bez"
+  description: Şimdi değiştirilen bezi kaydeder.
+  icon: mdi:paper-roll-outline
+  mode: single
+  fields:
+    tur:
+      name: Tür
+      required: true
+      default: Wet
+      selector:
+        select:
+          options:
+            - label: Islak
+              value: Wet
+            - label: Kaka
+              value: Solid
+            - label: İkisi
+              value: Wet and Solid
+  sequence:
+    - action: babybuddy.add_diaper_change
+      data:
+        child: sensor.bebek_adi_baby
+        type: "{{ tur }}"
+
+bb_uyku_basla:
+  alias: "Bebek: uyudu"
+  description: '"uyku" adlı bir sayaç başlatır. Katya''daki "bb uyku bitti" de bu sayacı kullanır.'
+  icon: mdi:sleep
+  mode: single
+  sequence:
+    - condition: state
+      entity_id: switch.bebek_adi_timer
+      state: "off"
+    - action: babybuddy.start_timer
+      data:
+        child: switch.bebek_adi_timer
+        name: uyku
+
+bb_uyku_bitti:
+  alias: "Bebek: uyandı"
+  description: Açık "uyku" sayacını uyku kaydına çevirir.
+  icon: mdi:weather-sunny
+  mode: single
+  sequence:
+    - condition: template
+      value_template: "{{ state_attr('switch.bebek_adi_timer', 'name') == 'uyku' }}"
+    - action: babybuddy.add_sleep
+      data:
+        child: switch.bebek_adi_timer
+        timer: true

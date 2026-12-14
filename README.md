@@ -9,6 +9,10 @@ Bu repo, Baby Buddy'yi Oracle ARM sunucusuna (Ubuntu 24.04, Docker) kurmak için
 | `docker-compose.yml` | Baby Buddy konteyneri. Sadece `127.0.0.1:8000`'de çalışır, internete açık değil. Saat dilimi İstanbul. |
 | `install.sh` | Kurar veya günceller. Tekrar çalıştırmak güvenlidir. |
 | `backup.sh` | Günlük yedek (her gece 03:30), son 14 yedek `/opt/babybuddy/backups` içinde. |
+| `katya.sh` | Katya (OpenClaw) için `bb` komutunu, API anahtarını ve `babybuddy` skill'ini kurar. |
+| `tools/bb.py` | `bb` komutu: Telegram'dan/terminalden hızlı kayıt (emzirme, biberon, bez, uyku, özet). |
+| `katya/SKILL.md` | Katya'ya `bb` komutunu ne zaman ve nasıl kullanacağını anlatan skill. |
+| `homeassistant/` | Home Assistant'ta tek dokunuşla kayıt kartı ve script'leri ([kurulum](homeassistant/README.md)). |
 
 ## Kurulum (telefondan, OCI Cloud Shell ile)
 
@@ -37,6 +41,23 @@ Güncellemek için aynı komutu tekrar çalıştırman yeterli (veriler `/opt/ba
 - Telefonda Tailscale uygulaması açık olsun, adresi tarayıcıda aç.
 - Tarayıcıda "Ana ekrana ekle" dersen uygulama gibi açılır.
 - Eşinin telefonu da aynı Tailscale ağında olmalı (Tailscale yönetim panelinden davet edilebilir).
+
+## Katya'dan kayıt (Telegram)
+
+Sunucuda bir kez çalıştır (Katya'ya da çalıştırtabilirsin):
+
+```bash
+cd ~/baby_buddy && git pull -q && sudo bash katya.sh
+```
+
+Script OpenClaw kullanıcısını `~/.openclaw` klasöründen bulur (bulamazsa `sudo bash katya.sh <kullanici>`),
+Baby Buddy'deki ilk yönetici kullanıcı için bir API anahtarı oluşturup `/opt/babybuddy/.bb_token` dosyasına
+(sadece o kullanıcı okuyabilir) yazar ve skill'i `~/.openclaw/workspace/skills/babybuddy/` altına koyar.
+Katya skill'i hemen görmezse Telegram'da `/new` yaz.
+
+Sonra Katya'ya düz Türkçe yazman yeterli: "sol 15 dk emzirdi", "90 ml mama içti", "kakalı bez", "uyudu",
+"uyandı", "en son ne zaman yedi?", "bugünün özeti", "yanlış girdim sil". Komutların tam listesi:
+[`katya/SKILL.md`](katya/SKILL.md) ya da sunucuda `bb --help`.
 
 ## Yedekten geri yükleme
 
